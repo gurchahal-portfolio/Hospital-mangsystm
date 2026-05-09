@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>MediCare HMS | Full Hospital Management</title>
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #2563eb;
+    --primary-light: #3b82f6;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --dark: #0f172a;
+    --gray: #64748b;
+    --light: #f1f5f9;
+    --white: #ffffff;
+    --shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
+    --radius: 24px;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+}
+
+/* Layout */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 270px;
+    background: linear-gradient(180deg, #0f172a, #1e293b);
+    color: white;
+    padding: 25px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    overflow-y: auto;
+    transition: 0.3s;
+    z-index: 1000;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 40px;
+}
+
+.logo i {
+    color: #60a5fa;
+}
+
+.menu-btn {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    padding: 14px 18px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.menu-btn i {
+    margin-right: 12px;
+    width: 24px;
+}
+
+.menu-btn:hover, .menu-btn.active {
+    background: rgba(255,255,255,0.12);
+    color: white;
+}
+
+.mobile-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 16px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    z-index: 2000;
+    box-shadow: var(--shadow);
+}
+
+.main {
+    margin-left: 270px;
+    width: calc(100% - 270px);
+    padding: 30px;
+}
+
+/* Topbar */
+.topbar {
+    background: white;
+    padding: 20px 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.topbar-left h1 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.topbar-left p {
+    color: var(--gray);
+    margin-top: 6px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.profile img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+/* Sections */
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+/* Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+}
+
+.card h3 {
+    color: var(--gray);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.card .number {
+    font-size: 38px;
+    font-weight: 800;
+}
+
+.card i {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    font-size: 48px;
+    opacity: 0.12;
+}
+
+/* Tables & Cards */
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.chart-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+}
+
+.table-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding: 12px 16px 12px 42px;
+    border-radius: 40px;
+    border: 1px solid #e2e8f0;
+    width: 260px;
+    font-size: 14px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 16px;
+    top: 14px;
+    color: #94a3b8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    padding: 14px 12px;
+    color: var(--gray);
+    font-weight: 600;
+    border-bottom: 1.5px solid #eef2f6;
+}
+
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f0f2f5;
+    vertical-align: middle;
+}
+
+tr:hover {
+    background: #fafcff;
+}
+
+.status {
+    padding: 5px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.active-status { background: #dcfce7; color: #15803d; }
+.pending-status { background: #fef3c7; color: #b45309; }
+
+.btn {
+    border: none;
+    padding: 8px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background: white;
+    border: 1px solid #cbd5e1;
+}
+
+.action-icons i {
+    font-size: 18px;
+    margin: 0 8px;
+    cursor: pointer;
+    transition: 0.1s;
+    color: #5b6e8c;
+}
+
+.action-icons i:hover { opacity: 0.7; }
+.edit-icon:hover { color: var(--primary); }
+.delete-icon:hover { color: var(--danger); }
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+}
+
+.modal-card {
+    background: white;
+    max-width: 480px;
+    width: 90%;
+    border-radius: 32px;
+    padding: 28px;
+    animation: fadeIn 0.2s;
+}
+
+.modal-card h3 {
+    margin-bottom: 20px;
+    font-size: 24px;
+}
+
+.modal-card input, .modal-card select {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 12px 0;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+    .mobile-toggle { display: block; }
+    .sidebar { left: -100%; }
+    .sidebar.active { left: 0; }
+    .main { margin-left: 0; width: 100%; padding: 20px; padding-top: 80px; }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .table-header { flex-direction: column; align-items: flex-start; }
+    .search-box input { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+<div class="container">
+    <div class="sidebar" id="sidebar">
+        <div class="logo"><i class="fas fa-hospital-user"></i> MediCare</div>
+        <button class="menu-btn active" onclick="showSection('dashboard',this)"><i class="fas fa-chart-line"></i> Dashboard</button>
+        <button class="menu-btn" onclick="showSection('patients',this)"><i class="fas fa-users"></i> Patients</button>
+        <button class="menu-btn" onclick="showSection('doctors',this)"><i class="fas fa-user-md"></i> Doctors</button>
+        <button class="menu-btn" onclick="showSection('appointments',this)"><i class="fas fa-calendar-check"></i> Appointments</button>
+        <button class="menu-btn" onclick="showSection('beds',this)"><i class="fas fa-bed"></i> Beds</button>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div class="topbar-left"><h1>Hospital Dashboard</h1><p>Complete management system</p></div>
+            <div class="profile"><div><strong>Dr. Administrator</strong><div style="font-size:13px;">Super Admin</div></div><img src="https://i.pravatar.cc/150?img=7" alt="admin"></div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="section active">
+            <div class="cards">
+                <div class="card"><h3>Total Patients</h3><div class="number" id="statPatients">0</div><i class="fas fa-users"></i></div>
+                <div class="card"><h3>Doctors</h3><div class="number" id="statDoctors">0</div><i class="fas fa-user-md"></i></div>
+                <div class="card"><h3>Appointments</h3><div class="number" id="statAppointments">0</div><i class="fas fa-calendar-check"></i></div>
+                <div class="card"><h3>Available Beds</h3><div class="number" id="statBeds">0</div><i class="fas fa-bed"></i></div>
+            </div>
+            <div class="chart-grid">
+                <div class="chart-card"><h2 style="margin-bottom:18px;">Patient Registrations (weekly)</h2><canvas id="patientsChart"></canvas></div>
+                <div class="chart-card"><h2 style="margin-bottom:18px;">Appointments Trend</h2><canvas id="appointmentsChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- PATIENTS SECTION -->
+        <div id="patients" class="section">
+            <div class="table-card">
+                <div class="table-header">
+                    <h2><i class="fas fa-procedures"></i> Patient Records</h2>
+                    <div style="display: flex; gap: 12px;">
+                        <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchPatientInput" placeholder="Search name or ID..."></div>
+                        <button class="btn btn-primary" onclick="openPatientModal()"><i class="fas fa-plus"></i> Add Patient</button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;"><table id="patientsTable"><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead><tbody id="patientsTableBody"></tbody></table></div>
+            </div>
+        </div>
+
+        <!-- DOCTORS -->
+        <div id="doctors" class="section">
+            <div class="table-card">
+                <div class="table-header"><h2><i class="fas fa-stethoscope"></i> Medical Team</h2><button class="btn btn-primary" onclick="openDoctorModal()"><i class="fas fa-plus"></i> Add Doctor</button></div>
+                <table id="doctorsTable"><thead><tr><th>ID</th><th>Name</th><th>Specialization</th><th>Status</th><th>Actions</th></tr></thead><tbody id="doctorsTableBody"></tbody></table>
+            </div>
+        </div>
+
+        <!-- APPOINTMENTS -->
+        <div id="appointments" class="section">
+            <div class="table-card">
+                <div class="table-header"><h2><i class="fas fa-clock"></i> Appointments</h2><button class="btn btn-primary" onclick="openAppointmentModal()"><i class="fas fa-plus"></i> New Appointment</button></div>
+                <table id="appointmentsTable"><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appointmentsTableBody"></tbody></table>
+            </div>
+        </div>
+
+        <!-- BEDS -->
+        <div id="beds" class="section">
+            <div class="table-card">
+                <div class="table-header"><h2><i class="fas fa-procedures"></i> Bed Allocation</h2><button class="btn btn-primary" onclick="openBedModal()"><i class="fas fa-plus"></i> Add Bed</button></div>
+                <table id="bedsTable"><thead><tr><th>Bed No</th><th>Room</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bedsTableBody"></tbody></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL (generic reusable) -->
+<div id="genericModal" class="modal">
+    <div class="modal-card">
+        <h3 id="modalTitle">Modal</h3>
+        <div id="modalFields"></div>
+        <div class="modal-buttons"><button class="btn btn-outline" onclick="closeModal()">Cancel</button><button id="modalSaveBtn" class="btn btn-primary">Save</button></div>
+    </div>
+</div>
+
+<script>
+// ---------- DATA MODELS ----------
+let patients = [
+    { id: "P-101", name: "John Doe", age: 34, condition: "Fever", status: "Active" },
+    { id: "P-102", name: "Emma Watson", age: 29, condition: "Heart Checkup", status: "Pending" },
+    { id: "P-103", name: "Michael Lee", age: 45, condition: "Diabetes", status: "Active" },
+    { id: "P-104", name: "Sophia Turner", age: 52, condition: "Arthritis", status: "Active" }
+];
+let doctors = [
+    { id: "D-101", name: "Dr. Sarah Johnson", specialization: "Cardiology", status: "Available" },
+    { id: "D-102", name: "Dr. Michael Brown", specialization: "Neurology", status: "Available" },
+    { id: "D-103", name: "Dr. Emily Davis", specialization: "Pediatrics", status: "Available" },
+    { id: "D-104", name: "Dr. Robert Wilson", specialization: "Orthopedics", status: "Available" },
+    { id: "D-105", name: "Dr. Olivia Miller", specialization: "General Medicine", status: "Available" }
+];
+let appointments = [
+    { id: "A-201", patientId: "P-101", doctorId: "D-101", time: "10:00 AM", status: "Confirmed" },
+    { id: "A-202", patientId: "P-102", doctorId: "D-103", time: "12:30 PM", status: "Pending" },
+    { id: "A-203", patientId: "P-103", doctorId: "D-102", time: "3:00 PM", status: "Confirmed" }
+];
+let beds = [
+    { id: "BD-1", bedNo: "B-101", room: "ICU-1", type: "ICU", status: "Available" },
+    { id: "BD-2", bedNo: "B-102", room: "General-2", type: "General", status: "Occupied" },
+    { id: "BD-3", bedNo: "B-103", room: "VIP-1", type: "VIP", status: "Available" }
+];
+
+// Helper: generate simple IDs
+function generatePatientId() { let last = patients.map(p=>parseInt(p.id.split('-')[1])).sort((a,b)=>b-a)[0] || 100; return `P-${last+1}`; }
+function generateDoctorId() { let last = doctors.map(d=>parseInt(d.id.split('-')[1])).sort((a,b)=>b-a)[0] || 100; return `D-${last+1}`; }
+function generateAppointmentId() { let last = appointments.map(a=>parseInt(a.id.split('-')[1])).sort((a,b)=>b-a)[0] || 200; return `A-${last+1}`; }
+function generateBedId() { let last = beds.map(b=>parseInt(b.id.split('-')[1])).sort((a,b)=>b-a)[0] || 0; return `BD-${last+1}`; }
+
+// Global variables for modal context
+let currentModalType = null;
+let currentEditId = null;
+let chartPatients, chartAppointments;
+
+// Render all tables + dashboard + update charts (static charts for demo but keep)
+function refreshAll() {
+    renderPatientsTable();
+    renderDoctorsTable();
+    renderAppointmentsTable();
+    renderBedsTable();
+    updateDashboardStats();
+}
+
+function updateDashboardStats() {
+    document.getElementById('statPatients').innerText = patients.length;
+    document.getElementById('statDoctors').innerText = doctors.length;
+    document.getElementById('statAppointments').innerText = appointments.length;
+    const availableBeds = beds.filter(b => b.status === "Available").length;
+    document.getElementById('statBeds').innerText = availableBeds;
+}
+
+// ---------- PATIENTS ----------
+function renderPatientsTable(searchTerm = "") {
+    let filtered = patients.filter(p => p.name.toLowerCase().includes(searchTerm) || p.id.toLowerCase().includes(searchTerm));
+    const tbody = document.getElementById('patientsTableBody');
+    tbody.innerHTML = "";
+    filtered.forEach(pat => {
+        let row = tbody.insertRow();
+        row.insertCell(0).innerText = pat.id;
+        row.insertCell(1).innerText = pat.name;
+        row.insertCell(2).innerText = pat.age;
+        row.insertCell(3).innerText = pat.condition;
+        row.insertCell(4).innerHTML = `<span class="status ${pat.status === 'Active' ? 'active-status' : 'pending-status'}">${pat.status}</span>`;
+        let actions = row.insertCell(5);
+        actions.className = "action-icons";
+        actions.innerHTML = `<i class="fas fa-edit edit-icon" onclick="editPatient('${pat.id}')"></i> <i class="fas fa-trash-alt delete-icon" onclick="deletePatient('${pat.id}')"></i>`;
+    });
+}
+function deletePatient(id) { if(confirm("Delete patient? This will also remove related appointments.")) { patients = patients.filter(p => p.id !== id); appointments = appointments.filter(a => a.patientId !== id); refreshAll(); } }
+function editPatient(id) { let p = patients.find(pat => pat.id === id); if(p) openPatientModal(p); }
+function openPatientModal(patientData = null) {
+    currentModalType = "patient";
+    currentEditId = patientData?.id || null;
+    document.getElementById('modalTitle').innerText = patientData ? "Edit Patient" : "Add Patient";
+    const fieldsDiv = document.getElementById('modalFields');
+    fieldsDiv.innerHTML = `
+        <input type="text" id="patName" placeholder="Full Name" value="${patientData?.name || ''}">
+        <input type="number" id="patAge" placeholder="Age" value="${patientData?.age || ''}">
+        <input type="text" id="patCondition" placeholder="Condition" value="${patientData?.condition || ''}">
+        <select id="patStatus"><option ${patientData?.status === 'Active' ? 'selected' : ''}>Active</option><option ${patientData?.status === 'Pending' ? 'selected' : ''}>Pending</option></select>
+    `;
+    document.getElementById('genericModal').style.display = 'flex';
+    const saveBtn = document.getElementById('modalSaveBtn');
+    saveBtn.onclick = () => {
+        let name = document.getElementById('patName').value.trim();
+        let age = parseInt(document.getElementById('patAge').value);
+        let condition = document.getElementById('patCondition').value.trim();
+        let status = document.getElementById('patStatus').value;
+        if(!name || isNaN(age)) { alert("Name and valid age required"); return; }
+        if(currentEditId) {
+            let index = patients.findIndex(p => p.id === currentEditId);
+            if(index !== -1) patients[index] = { ...patients[index], name, age, condition, status };
+        } else {
+            let newId = generatePatientId();
+            patients.push({ id: newId, name, age, condition, status });
+        }
+        refreshAll(); closeModal();
+    };
+}
+// Doctors
+function renderDoctorsTable() {
+    const tbody = document.getElementById('doctorsTableBody');
+    tbody.innerHTML = "";
+    doctors.forEach(doc => {
+        let row = tbody.insertRow();
+        row.insertCell(0).innerText = doc.id;
+        row.insertCell(1).innerText = doc.name;
+        row.insertCell(2).innerText = doc.specialization;
+        row.insertCell(3).innerHTML = `<span class="status active-status">${doc.status}</span>`;
+        let actions = row.insertCell(4);
+        actions.className = "action-icons";
+        actions.innerHTML = `<i class="fas fa-edit edit-icon" onclick="editDoctor('${doc.id}')"></i> <i class="fas fa-trash-alt delete-icon" onclick="deleteDoctor('${doc.id}')"></i>`;
+    });
+}
+function deleteDoctor(id) {
+    let hasApp = appointments.some(a => a.doctorId === id);
+    if(hasApp) { alert("Cannot delete: doctor has scheduled appointments. Reassign first."); return; }
+    if(confirm("Delete doctor?")) { doctors = doctors.filter(d => d.id !== id); refreshAll(); }
+}
+function editDoctor(id) { let d = doctors.find(doc => doc.id === id); if(d) openDoctorModal(d); }
+function openDoctorModal(doctorData = null) {
+    currentModalType = "doctor";
+    currentEditId = doctorData?.id || null;
+    document.getElementById('modalTitle').innerText = doctorData ? "Edit Doctor" : "Add Doctor";
+    document.getElementById('modalFields').innerHTML = `
+        <input type="text" id="docName" placeholder="Doctor Name" value="${doctorData?.name || ''}">
+        <input type="text" id="docSpecialization" placeholder="Specialization" value="${doctorData?.specialization || ''}">
+        <select id="docStatus"><option ${doctorData?.status === 'Available' ? 'selected' : ''}>Available</option><option ${doctorData?.status === 'Busy' ? 'selected' : ''}>Busy</option></select>
+    `;
+    document.getElementById('genericModal').style.display = 'flex';
+    document.getElementById('modalSaveBtn').onclick = () => {
+        let name = document.getElementById('docName').value.trim();
+        let spec = document.getElementById('docSpecialization').value.trim();
+        let status = document.getElementById('docStatus').value;
+        if(!name || !spec) { alert("Name and specialization required"); return; }
+        if(currentEditId) {
+            let idx = doctors.findIndex(d => d.id === currentEditId);
+            if(idx !== -1) doctors[idx] = { ...doctors[idx], name, specialization: spec, status };
+        } else {
+            doctors.push({ id: generateDoctorId(), name, specialization: spec, status });
+        }
+        refreshAll(); closeModal();
+    };
+}
+// Appointments
+function renderAppointmentsTable() {
+    const tbody = document.getElementById('appointmentsTableBody');
+    tbody.innerHTML = "";
+    appointments.forEach(app => {
+        let patient = patients.find(p => p.id === app.patientId) || { name: "Unknown" };
+        let doctor = doctors.find(d => d.id === app.doctorId) || { name: "Unknown" };
+        let row = tbody.insertRow();
+        row.insertCell(0).innerText = app.id;
+        row.insertCell(1).innerText = patient.name;
+        row.insertCell(2).innerText = doctor.name;
+        row.insertCell(3).innerText = app.time;
+        row.insertCell(4).innerHTML = `<span class="status ${app.status === 'Confirmed' ? 'active-status' : 'pending-status'}">${app.status}</span>`;
+        let actions = row.insertCell(5);
+        actions.className = "action-icons";
+        actions.innerHTML = `<i class="fas fa-edit edit-icon" onclick="editAppointment('${app.id}')"></i> <i class="fas fa-trash-alt delete-icon" onclick="deleteAppointment('${app.id}')"></i>`;
+    });
+}
+function deleteAppointment(id) { appointments = appointments.filter(a => a.id !== id); refreshAll(); }
+function editAppointment(id) { let app = appointments.find(a => a.id === id); if(app) openAppointmentModal(app); }
+function openAppointmentModal(appointmentData = null) {
+    currentModalType = "appointment";
+    currentEditId = appointmentData?.id || null;
+    let patientOptions = patients.map(p => `<option value="${p.id}" ${appointmentData?.patientId === p.id ? 'selected' : ''}>${p.name}</option>`).join('');
+    let doctorOptions = doctors.map(d => `<option value="${d.id}" ${appointmentData?.doctorId === d.id ? 'selected' : ''}>${d.name}</option>`).join('');
+    document.getElementById('modalTitle').innerText = appointmentData ? "Edit Appointment" : "New Appointment";
+    document.getElementById('modalFields').innerHTML = `
+        <select id="appPatientId">${patientOptions}</select>
+        <select id="appDoctorId">${doctorOptions}</select>
+        <input type="text" id="appTime" placeholder="Time (e.g., 2:30 PM)" value="${appointmentData?.time || ''}">
+        <select id="appStatus"><option ${appointmentData?.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option><option ${appointmentData?.status === 'Pending' ? 'selected' : ''}>Pending</option></select>
+    `;
+    document.getElementById('genericModal').style.display = 'flex';
+    document.getElementById('modalSaveBtn').onclick = () => {
+        let patientId = document.getElementById('appPatientId').value;
+        let doctorId = document.getElementById('appDoctorId').value;
+        let time = document.getElementById('appTime').value.trim();
+        let status = document.getElementById('appStatus').value;
+        if(!time) { alert("Appointment time required"); return; }
+        if(currentEditId) {
+            let idx = appointments.findIndex(a => a.id === currentEditId);
+            if(idx !== -1) appointments[idx] = { ...appointments[idx], patientId, doctorId, time, status };
+        } else {
+            let newId = generateAppointmentId();
+            appointments.push({ id: newId, patientId, doctorId, time, status });
+        }
+        refreshAll(); closeModal();
+    };
+}
+// Beds
+function renderBedsTable() {
+    const tbody = document.getElementById('bedsTableBody');
+    tbody.innerHTML = "";
+    beds.forEach(bed => {
+        let row = tbody.insertRow();
+        row.insertCell(0).innerText = bed.bedNo;
+        row.insertCell(1).innerText = bed.room;
+        row.insertCell(2).innerText = bed.type;
+        row.insertCell(3).innerHTML = `<span class="status ${bed.status === 'Available' ? 'active-status' : 'pending-status'}">${bed.status}</span>`;
+        let actions = row.insertCell(4);
+        actions.className = "action-icons";
+        actions.innerHTML = `<i class="fas fa-edit edit-icon" onclick="editBed('${bed.id}')"></i> <i class="fas fa-trash-alt delete-icon" onclick="deleteBed('${bed.id}')"></i>`;
+    });
+}
+function deleteBed(id) { beds = beds.filter(b => b.id !== id); refreshAll(); }
+function editBed(id) { let b = beds.find(bed => bed.id === id); if(b) openBedModal(b); }
+function openBedModal(bedData = null) {
+    currentModalType = "bed";
+    currentEditId = bedData?.id || null;
+    document.getElementById('modalTitle').innerText = bedData ? "Edit Bed" : "Add Bed";
+    document.getElementById('modalFields').innerHTML = `
+        <input type="text" id="bedNo" placeholder="Bed Number" value="${bedData?.bedNo || ''}">
+        <input type="text" id="bedRoom" placeholder="Room" value="${bedData?.room || ''}">
+        <input type="text" id="bedType" placeholder="Type (ICU/General/VIP)" value="${bedData?.type || ''}">
+        <select id="bedStatus"><option ${bedData?.status === 'Available' ? 'selected' : ''}>Available</option><option ${bedData?.status === 'Occupied' ? 'selected' : ''}>Occupied</option></select>
+    `;
+    document.getElementById('genericModal').style.display = 'flex';
+    document.getElementById('modalSaveBtn').onclick = () => {
+        let bedNo = document.getElementById('bedNo').value.trim();
+        let room = document.getElementById('bedRoom').value.trim();
+        let type = document.getElementById('bedType').value.trim();
+        let status = document.getElementById('bedStatus').value;
+        if(!bedNo || !room) { alert("Bed number and room required"); return; }
+        if(currentEditId) {
+            let idx = beds.findIndex(b => b.id === currentEditId);
+            if(idx !== -1) beds[idx] = { ...beds[idx], bedNo, room, type, status };
+        } else {
+            beds.push({ id: generateBedId(), bedNo, room, type, status });
+        }
+        refreshAll(); closeModal();
+    };
+}
+
+function closeModal() { document.getElementById('genericModal').style.display = 'none'; currentModalType = null; currentEditId = null; }
+
+// Search + UI helpers
+document.getElementById('searchPatientInput')?.addEventListener('input', (e) => renderPatientsTable(e.target.value.toLowerCase()));
+
+// Sidebar & nav
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+function showSection(sectionId, btn) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    if(btn) btn.classList.add('active');
+    if(window.innerWidth < 900) document.getElementById('sidebar').classList.remove('active');
+    if(sectionId === 'patients') renderPatientsTable(document.getElementById('searchPatientInput')?.value || "");
+    else refreshAll();
+}
+
+// Charts initial (static meaningful demo)
+function initCharts() {
+    const ctx1 = document.getElementById('patientsChart').getContext('2d');
+    const ctx2 = document.getElementById('appointmentsChart').getContext('2d');
+    chartPatients = new Chart(ctx1, { type: 'bar', data: { labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets: [{ label: 'Visits', data: [14,18,22,28,32,26,19], backgroundColor: '#3b82f6', borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { display: false } } } });
+    chartAppointments = new Chart(ctx2, { type: 'line', data: { labels: ['Week 1','Week 2','Week 3','Week 4'], datasets: [{ label: 'Appointments', data: [42,58,63,78], borderColor: '#2563eb', tension: 0.3, fill: true, backgroundColor: 'rgba(37,99,235,0.05)' }] }, options: { responsive: true } });
+}
+refreshAll();
+initCharts();
+window.closeModal = closeModal;
+window.editPatient = editPatient; window.deletePatient = deletePatient; window.openPatientModal = openPatientModal;
+window.editDoctor = editDoctor; window.deleteDoctor = deleteDoctor; window.openDoctorModal = openDoctorModal;
+window.editAppointment = editAppointment; window.deleteAppointment = deleteAppointment; window.openAppointmentModal = openAppointmentModal;
+window.editBed = editBed; window.deleteBed = deleteBed; window.openBedModal = openBedModal;
+window.toggleSidebar = toggleSidebar; window.showSection = showSection;
+</script>
+</body>
+</html>
